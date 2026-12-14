@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sagenkarte Bodensee</title>
+<meta name="description" content="Sagen, Spuk, Hexen und Volksglaube zwischen Breisgau, Hegau und Bodensee – auf einer Karte nach alter Art, nach alten Sammlungen und der Zimmerischen Chronik.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="style.css">
+<script>/* colour theme for testing (see "Farbschemata" in bodensee/README.md); set before painting to avoid a flash */
+let t = "nacht"; try { t = localStorage.getItem("sk-palette") || t; } catch (e) {}
+document.documentElement.dataset.palette = t;</script>
+</head>
+<body>
+<header id="topbar">
+  <h1><a href="#" id="home-link">Sagenkarte <span>Bodensee</span></a></h1>
+  <div id="search-wrap">
+    <input id="search" type="search" placeholder="Ort, Sage oder Stichwort suchen …" autocomplete="off" aria-label="Suche">
+  </div>
+  <nav id="tabs" aria-label="Ansichten">
+    <button data-view="filter" aria-pressed="false">Filter <span id="filter-count"></span></button>
+    <button data-view="figures" aria-pressed="false">Gestalten</button>
+    <button data-view="about" aria-pressed="false">Über</button>
+  </nav>
+  <select id="palette" aria-label="Farbschema (zum Testen)" title="Farbschema (zum Testen)">
+    <option value="nacht">Nacht</option>
+    <option value="pergament">Pergament</option>
+    <option value="seeblau">Seeblau</option>
+    <option value="schwarzwald">Schwarzwald</option>
+    <option value="roetel">Rötel</option>
+    <option value="holzschnitt">Holzschnitt</option>
+    <option value="verblasst">Verblasst</option>
+  </select>
+</header>
+
+<main>
+  <div id="map" aria-label="Karte"></div>
+  <aside id="panel" aria-live="polite">
+    <div id="panel-nav">
+      <button id="nav-back" disabled aria-label="Zurück">← Zurück</button>
+      <button id="nav-fwd" disabled aria-label="Vorwärts">Vorwärts →</button>
+      <button id="panel-close" aria-label="Seitenleiste schließen">×</button>
+    </div>
+    <div id="panel-body">
+      <section class="intro">
+        <h2>Willkommen</h2>
+        <p>Diese Karte versammelt Sagen, Spukgeschichten und Zeugnisse des Volksglaubens zwischen Breisgau, Hegau und Bodensee – aus den Sagensammlungen des 19. Jahrhunderts und aus der Zimmerischen Chronik des 16. Jahrhunderts, eingezeichnet in eine Karte nach alter Art.</p>
+        <p><strong>Klicken Sie auf einen Ort</strong>, um seine Sagen und Gestalten zu sehen, oder durchstöbern Sie die <a href="#gestalten">Gestalten</a> vom Teufel bis zum Erdmännle.</p>
+        <p class="legend"><span class="dot"></span> Ort mit Sagen &nbsp; <span class="dot witch"></span> Hexenprozesse überliefert</p>
+        <p id="load-status" class="muted">Lade Daten …</p>
+      </section>
+    </div>
+  </aside>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="app.js?v=20261213b"></script>
+</body>
+</html>

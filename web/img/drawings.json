@@ -1,0 +1,47 @@
+[
+ {
+  "src": "img/hohentwiel.png",
+  "title": "Hohentwiel",
+  "lat": 47.76472,
+  "lon": 8.81889,
+  "size": 1.0,
+  "aspect": 0.2643,
+  "ax": 0.377,
+  "ay": 0.96,
+  "lift": 8
+ },
+ {
+  "src": "img/hohenhewen.png",
+  "title": "Hohenhöwen",
+  "lat": 47.83612,
+  "lon": 8.74726,
+  "size": 1.1,
+  "aspect": 0.2857,
+  "ax": 0.524,
+  "ay": 0.96,
+  "lift": 8
+ },
+ {
+  "src": "img/hohenkraehen.png",
+  "title": "Hohenkrähen",
+  "lat": 47.79889,
+  "lon": 8.82056,
+  "size": 0.7,
+  "aspect": 0.449,
+  "ax": 0.396,
+  "ay": 0.96,
+  "lift": 8
+ },
+ {
+  "src": "img/rider.png",
+  "title": "Reiter über den Bodensee",
+  "lat": 47.63,
+  "lon": 9.325,
+  "size": 0.8,
+  "zoomgrow": 1.25,
+  "aspect": 0.5938,
+  "ax": 0.5,
+  "ay": 0.97,
+  "lift": 7
+ }
+]

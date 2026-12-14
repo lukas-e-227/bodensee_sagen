@@ -1,0 +1,4 @@
+# downloads and full map renders (~430 MB): rebuilt locally with tools/fetch_geo.py and tools/make_tiles.py
+geo/
+__pycache__/
+*.pyc
