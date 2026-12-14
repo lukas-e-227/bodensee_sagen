@@ -138,7 +138,7 @@ Planned: cartouche, compass rose, sea creatures, drawings of particular castles 
 ## Repository and deploy (GitHub Pages, 2026-12-15)
 `bodensee/` is its own git repository (the parent `C:\dev\hrr` is not one and is not published; the main
 Sagenatlas in `site/` stays private, user decision 2026-12-15). `.github/workflows/pages.yml` publishes `web/` at the
-Pages root on every push to `main` that changes `web/`. One-time setting on GitHub: Settings → Pages → Source
+Pages root on every push to `master` that changes `web/`. One-time setting on GitHub: Settings → Pages → Source
 "GitHub Actions". `.gitignore` keeps out `geo/` (~430 MB of downloads and full renders).
 The tools still read the parent project: `../data/world/towns.csv` and `../site/data/*.json` (see `tools/area.py`), and
 run with `../.venv`. So rebuilding needs the whole `C:\dev\hrr` folder; the repository holds the tools, the drawings

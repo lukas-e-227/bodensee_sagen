@@ -4,7 +4,7 @@
 name: Deploy Sagenkarte Bodensee to GitHub Pages
 on:
   push:
-    branches: [main]
+    branches: [master]
     paths: ["web/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 permissions:
