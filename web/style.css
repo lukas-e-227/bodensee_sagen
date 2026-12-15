@@ -60,6 +60,7 @@ button.chip:hover { border-color: var(--accent); }
 .chip.fig { background: var(--accent-soft); }
 .chip .n { color: var(--muted); margin-left: 4px; font-size: 12px; }
 .chip.on .n { color: #fff; }
+.chip.none:not(.on) { opacity: .45; }   /* filter view: no entries with the current selection */
 
 .witch-box { background: var(--witch-soft); border-left: 3px solid var(--witch); padding: 10px 12px; border-radius: 4px; margin: 12px 0; }
 .witch-box h4 { margin: 0 0 4px; font: 600 15px var(--serif); color: var(--witch); }
@@ -128,7 +129,12 @@ details.mentioned ul { margin: 6px 0 0 18px; padding: 0; }
 
 /* ---- Sagenkarte vom Bodensee: old-map look */
 #map { background: var(--mapbg); }
-.leaflet-tile-pane, .leaflet-drawings-pane { filter: var(--tile-filter); }   /* drawings get the same tint as the map */
+.leaflet-tile-pane, .leaflet-drawings-pane, .leaflet-labels-pane { filter: var(--tile-filter); }   /* drawings and names get the same tint as the map */
+/* place names (app.js, layoutLabels): Fraktur in the map's ink with a parchment halo, like the lettering in the tiles */
+.leaflet-labels-pane { pointer-events: none; }
+.plabel { pointer-events: none; }
+.plabel span { position: absolute; transform: translateY(-50%); white-space: nowrap; line-height: 1; font-family: "Fraktur", serif;
+  color: #3a2a1c; text-shadow: 0 0 2px #e3d3ad, 0 0 2px #e3d3ad, 1px 0 1px #e3d3ad, -1px 0 1px #e3d3ad, 0 1px 1px #e3d3ad, 0 -1px 1px #e3d3ad; }
 #topbar h1 { font: 400 25px/1.1 "FellSC", var(--serif); letter-spacing: .04em; }
 #topbar h1 span { font-family: "FellSC", var(--serif); }
 #palette { width: auto; padding: 4px 6px; font-size: 13px; border-radius: 14px; }

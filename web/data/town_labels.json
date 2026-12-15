@@ -1,0 +1,862 @@
+[
+ {
+  "id": "konstanz",
+  "name": "Konstanz",
+  "lat": 47.663333333,
+  "lon": 9.175277777,
+  "size": 5,
+  "u": 9.7,
+  "vz": 9,
+  "extra": 18.84
+ },
+ {
+  "id": "ueberlingen",
+  "name": "Überlingen",
+  "lat": 47.766666666,
+  "lon": 9.165,
+  "size": 4,
+  "u": 8.4,
+  "vz": 9,
+  "extra": 0.0
+ },
+ {
+  "id": "lindau",
+  "name": "Lindau",
+  "lat": 47.545833333,
+  "lon": 9.683888888,
+  "size": 4,
+  "u": 8.4,
+  "vz": 9,
+  "extra": 0.0
+ },
+ {
+  "id": "ravensburg",
+  "name": "Ravensburg",
+  "lat": 47.783055555,
+  "lon": 9.611388888,
+  "size": 4,
+  "u": 8.4,
+  "vz": 9,
+  "extra": 0.0
+ },
+ {
+  "id": "biberach",
+  "name": "Biberach",
+  "lat": 48.098055555,
+  "lon": 9.788611111,
+  "size": 4,
+  "u": 8.4,
+  "vz": 9,
+  "extra": 0.0
+ },
+ {
+  "id": "villingen",
+  "name": "Villingen",
+  "lat": 48.0606,
+  "lon": 8.4597,
+  "size": 4,
+  "u": 8.4,
+  "vz": 9,
+  "extra": 0.0
+ },
+ {
+  "id": "freiburg",
+  "name": "Freiburg",
+  "lat": 47.995,
+  "lon": 7.85,
+  "size": 4,
+  "u": 8.4,
+  "vz": 9,
+  "extra": 0.0
+ },
+ {
+  "id": "schaffhausen",
+  "name": "Schaffhausen",
+  "lat": 47.69653,
+  "lon": 8.63386,
+  "size": 4,
+  "u": 8.4,
+  "vz": 9,
+  "extra": 0.0
+ },
+ {
+  "id": "radolfzell",
+  "name": "Radolfzell",
+  "lat": 47.736944444,
+  "lon": 8.969722222,
+  "size": 3,
+  "u": 7.1,
+  "vz": 9,
+  "extra": 0.0
+ },
+ {
+  "id": "pfullendorf",
+  "name": "Pfullendorf",
+  "lat": 47.924166666,
+  "lon": 9.256666666,
+  "size": 3,
+  "u": 7.1,
+  "vz": 9,
+  "extra": 0.0
+ },
+ {
+  "id": "wangen",
+  "name": "Wangen",
+  "lat": 47.685833333,
+  "lon": 9.834166666,
+  "size": 3,
+  "u": 7.1,
+  "vz": 9,
+  "extra": 0.0
+ },
+ {
+  "id": "meersburg",
+  "name": "Meersburg",
+  "lat": 47.695833333,
+  "lon": 9.270833333,
+  "size": 2,
+  "u": 5.8,
+  "vz": 11,
+  "extra": 0.0
+ },
+ {
+  "id": "reichenau",
+  "name": "Reichenau",
+  "lat": 47.699,
+  "lon": 9.0625,
+  "size": 2,
+  "u": 5.8,
+  "vz": 11,
+  "extra": 0.0
+ },
+ {
+  "id": "markdorf",
+  "name": "Markdorf",
+  "lat": 47.720833333,
+  "lon": 9.391666666,
+  "size": 2,
+  "u": 5.8,
+  "vz": 11,
+  "extra": 0.0
+ },
+ {
+  "id": "salem",
+  "name": "Salem",
+  "lat": 47.77611111,
+  "lon": 9.27722222,
+  "size": 2,
+  "u": 5.8,
+  "vz": 11,
+  "extra": 0.0
+ },
+ {
+  "id": "buchhorn",
+  "name": "Buchhorn",
+  "lat": 47.654166666,
+  "lon": 9.479166666,
+  "size": 2,
+  "u": 5.8,
+  "vz": 11,
+  "extra": 0.0
+ },
+ {
+  "id": "tettnang",
+  "name": "Tettnang",
+  "lat": 47.670833333,
+  "lon": 9.5875,
+  "size": 2,
+  "u": 5.8,
+  "vz": 11,
+  "extra": 0.0
+ },
+ {
+  "id": "weingarten",
+  "name": "Weingarten",
+  "lat": 47.80777,
+  "lon": 9.64172,
+  "size": 2,
+  "u": 5.8,
+  "vz": 11,
+  "extra": 0.0
+ },
+ {
+  "id": "waldsee",
+  "name": "Waldsee",
+  "lat": 47.921111111,
+  "lon": 9.751944444,
+  "size": 2,
+  "u": 5.8,
+  "vz": 11,
+  "extra": 0.0
+ },
+ {
+  "id": "buchau",
+  "name": "Buchau",
+  "lat": 48.066111111,
+  "lon": 9.61,
+  "size": 2,
+  "u": 5.8,
+  "vz": 11,
+  "extra": 0.0
+ },
+ {
+  "id": "saulgau",
+  "name": "Saulgau",
+  "lat": 48.0158071,
+  "lon": 9.5010309,
+  "size": 2,
+  "u": 5.8,
+  "vz": 11,
+  "extra": 0.0
+ },
+ {
+  "id": "mengen",
+  "name": "Mengen",
+  "lat": 48.049722222,
+  "lon": 9.33,
+  "size": 2,
+  "u": 5.8,
+  "vz": 11,
+  "extra": 0.0
+ },
+ {
+  "id": "riedlingen",
+  "name": "Riedlingen",
+  "lat": 48.155277777,
+  "lon": 9.472777777,
+  "size": 2,
+  "u": 5.8,
+  "vz": 11,
+  "extra": 0.0
+ },
+ {
+  "id": "sigmaringen",
+  "name": "Sigmaringen",
+  "lat": 48.086944444,
+  "lon": 9.216666666,
+  "size": 2,
+  "u": 5.8,
+  "vz": 11,
+  "extra": 0.0
+ },
+ {
+  "id": "messkirch",
+  "name": "Meßkirch",
+  "lat": 47.992777777,
+  "lon": 9.1125,
+  "size": 2,
+  "u": 5.8,
+  "vz": 11,
+  "extra": 0.0
+ },
+ {
+  "id": "stockach",
+  "name": "Stockach",
+  "lat": 47.851388888,
+  "lon": 9.011388888,
+  "size": 2,
+  "u": 5.8,
+  "vz": 11,
+  "extra": 0.0
+ },
+ {
+  "id": "engen",
+  "name": "Engen",
+  "lat": 47.852777777,
+  "lon": 8.771388888,
+  "size": 2,
+  "u": 5.8,
+  "vz": 11,
+  "extra": 0.0
+ },
+ {
+  "id": "tuttlingen",
+  "name": "Tuttlingen",
+  "lat": 47.985,
+  "lon": 8.823333333,
+  "size": 2,
+  "u": 5.8,
+  "vz": 11,
+  "extra": 0.0
+ },
+ {
+  "id": "donaueschingen",
+  "name": "Donaueschingen",
+  "lat": 47.953055555,
+  "lon": 8.503333333,
+  "size": 2,
+  "u": 5.8,
+  "vz": 11,
+  "extra": 0.0
+ },
+ {
+  "id": "waldkirch",
+  "name": "Waldkirch",
+  "lat": 48.093888888,
+  "lon": 7.960833333,
+  "size": 2,
+  "u": 5.8,
+  "vz": 11,
+  "extra": 0.0
+ },
+ {
+  "id": "st_blasien",
+  "name": "St. Blasien",
+  "lat": 47.761944444,
+  "lon": 8.128333333,
+  "size": 2,
+  "u": 5.8,
+  "vz": 11,
+  "extra": 0.0
+ },
+ {
+  "id": "waldshut",
+  "name": "Waldshut",
+  "lat": 47.623055555,
+  "lon": 8.214444444,
+  "size": 2,
+  "u": 5.8,
+  "vz": 11,
+  "extra": 0.0
+ },
+ {
+  "id": "laufenburg",
+  "name": "Laufenburg",
+  "lat": 47.565555555,
+  "lon": 8.064722222,
+  "size": 2,
+  "u": 5.8,
+  "vz": 11,
+  "extra": 0.0
+ },
+ {
+  "id": "saeckingen",
+  "name": "Säckingen",
+  "lat": 47.553333333,
+  "lon": 7.947222222,
+  "size": 2,
+  "u": 5.8,
+  "vz": 11,
+  "extra": 0.0
+ },
+ {
+  "id": "rheinfelden",
+  "name": "Rheinfelden",
+  "lat": 47.553888888,
+  "lon": 7.795833333,
+  "size": 2,
+  "u": 5.8,
+  "vz": 11,
+  "extra": 0.0
+ },
+ {
+  "id": "zurzach",
+  "name": "Zurzach",
+  "lat": 47.587222222,
+  "lon": 8.294444444,
+  "size": 2,
+  "u": 5.8,
+  "vz": 11,
+  "extra": 0.0
+ },
+ {
+  "id": "baden_ag",
+  "name": "Baden (Aargau)",
+  "lat": 47.47291,
+  "lon": 8.30799,
+  "size": 2,
+  "u": 5.8,
+  "vz": 11,
+  "extra": 0.0
+ },
+ {
+  "id": "winterthur",
+  "name": "Winterthur",
+  "lat": 47.4992,
+  "lon": 8.72671,
+  "size": 2,
+  "u": 5.8,
+  "vz": 11,
+  "extra": 0.0
+ },
+ {
+  "id": "wil",
+  "name": "Wil",
+  "lat": 47.466388888,
+  "lon": 9.049722222,
+  "size": 2,
+  "u": 5.8,
+  "vz": 11,
+  "extra": 0.0
+ },
+ {
+  "id": "bregenz",
+  "name": "Bregenz",
+  "lat": 47.50661,
+  "lon": 9.73792,
+  "size": 2,
+  "u": 5.8,
+  "vz": 11,
+  "extra": 0.0
+ },
+ {
+  "id": "allensbach",
+  "name": "Allensbach",
+  "lat": 47.715277777,
+  "lon": 9.071388888,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "mainau",
+  "name": "Mainau",
+  "lat": 47.70486962,
+  "lon": 9.19997783,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "heiligenberg",
+  "name": "Heiligenberg",
+  "lat": 47.8195,
+  "lon": 9.3155,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "langenargen",
+  "name": "Langenargen",
+  "lat": 47.59692,
+  "lon": 9.53968,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "weissenau",
+  "name": "Weissenau",
+  "lat": 47.7658,
+  "lon": 9.6004,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "baindt",
+  "name": "Baindt",
+  "lat": 47.842778,
+  "lon": 9.665833,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "altshausen",
+  "name": "Altshausen",
+  "lat": 47.939038,
+  "lon": 9.540655,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "aulendorf",
+  "name": "Aulendorf",
+  "lat": 47.95416667,
+  "lon": 9.63888889,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "wolfegg",
+  "name": "Wolfegg",
+  "lat": 47.8205362,
+  "lon": 9.7945596,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "schussenried",
+  "name": "Schussenried",
+  "lat": 48.006666666,
+  "lon": 9.658611111,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "scheer",
+  "name": "Scheer",
+  "lat": 48.073611111,
+  "lon": 9.293333333,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "wildenstein",
+  "name": "Wildenstein",
+  "lat": 48.0556,
+  "lon": 9.00069,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "beuron",
+  "name": "Beuron",
+  "lat": 48.050722222,
+  "lon": 8.969333333,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "aach",
+  "name": "Aach",
+  "lat": 47.845555555,
+  "lon": 8.851666666,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "singen",
+  "name": "Singen",
+  "lat": 47.762777777,
+  "lon": 8.84,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "geisingen",
+  "name": "Geisingen",
+  "lat": 47.922222222,
+  "lon": 8.646388888,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "huefingen",
+  "name": "Hüfingen",
+  "lat": 47.926111111,
+  "lon": 8.49,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "braeunlingen",
+  "name": "Bräunlingen",
+  "lat": 47.929722222,
+  "lon": 8.448055555,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "loeffingen",
+  "name": "Löffingen",
+  "lat": 47.883888888,
+  "lon": 8.343611111,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "voehrenbach",
+  "name": "Vöhrenbach",
+  "lat": 48.045555555,
+  "lon": 8.304166666,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "st_georgen",
+  "name": "St. Georgen",
+  "lat": 48.124722222,
+  "lon": 8.330833333,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "triberg",
+  "name": "Triberg",
+  "lat": 48.130833333,
+  "lon": 8.231666666,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "emmendingen",
+  "name": "Emmendingen",
+  "lat": 48.121388888,
+  "lon": 7.849166666,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "lehen",
+  "name": "Lehen",
+  "lat": 48.0083,
+  "lon": 7.8061,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "st_peter",
+  "name": "St. Peter",
+  "lat": 48.016388888,
+  "lon": 8.0325,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "st_maergen",
+  "name": "St. Märgen",
+  "lat": 48.0062,
+  "lon": 8.09215,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "st_trudpert",
+  "name": "St. Trudpert",
+  "lat": 47.8638,
+  "lon": 7.8032,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "schopfheim",
+  "name": "Schopfheim",
+  "lat": 47.649444444,
+  "lon": 7.824722222,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "schoenau",
+  "name": "Schönau",
+  "lat": 47.786666666,
+  "lon": 7.894166666,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "todtnau",
+  "name": "Todtnau",
+  "lat": 47.829444444,
+  "lon": 7.943888888,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "todtmoos",
+  "name": "Todtmoos",
+  "lat": 47.7397,
+  "lon": 7.9967,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "bonndorf",
+  "name": "Bonndorf",
+  "lat": 47.819444444,
+  "lon": 8.343055555,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "stuehlingen",
+  "name": "Stühlingen",
+  "lat": 47.745277777,
+  "lon": 8.445833333,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "bulgenbach",
+  "name": "Bulgenbach",
+  "lat": 47.75212,
+  "lon": 8.22702,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "tiengen",
+  "name": "Tiengen",
+  "lat": 47.6278,
+  "lon": 8.2556,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "beuggen",
+  "name": "Beuggen",
+  "lat": 47.5622,
+  "lon": 7.8436,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "liestal",
+  "name": "Liestal",
+  "lat": 47.483888888,
+  "lon": 7.735,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "stein_am_rhein",
+  "name": "Stein am Rhein",
+  "lat": 47.659444444,
+  "lon": 8.859166666,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "diessenhofen",
+  "name": "Diessenhofen",
+  "lat": 47.683333333,
+  "lon": 8.749722222,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "kaiserstuhl",
+  "name": "Kaiserstuhl",
+  "lat": 47.568611111,
+  "lon": 8.419166666,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "klingnau",
+  "name": "Klingnau",
+  "lat": 47.583055555,
+  "lon": 8.25,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "brugg",
+  "name": "Brugg",
+  "lat": 47.486388888,
+  "lon": 8.208333333,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "frauenfeld",
+  "name": "Frauenfeld",
+  "lat": 47.555833333,
+  "lon": 8.896388888,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "bischofszell",
+  "name": "Bischofszell",
+  "lat": 47.499722222,
+  "lon": 9.233333333,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "arbon",
+  "name": "Arbon",
+  "lat": 47.516666666,
+  "lon": 9.433333333,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ },
+ {
+  "id": "rorschach",
+  "name": "Rorschach",
+  "lat": 47.478611111,
+  "lon": 9.493611111,
+  "size": 1,
+  "u": 4.5,
+  "vz": 12,
+  "extra": 0.0
+ }
+]

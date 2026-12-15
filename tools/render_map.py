@@ -274,15 +274,20 @@ print("towns ...")
 # hand drawings that belong to a town vignette (prepared by make_drawings.py into web/img/): town id -> (name, height in u)
 TOWN_FIGURES = {"konstanz": ("imperia", 3.0)}      # the Imperia, right of Konstanz (user 2026-12-14; 2.3 -> 3.0 same day)
 towns = [r for r in csv.DictReader(open(DATA / "world/towns.csv", encoding="utf-8")) if r["lon"]]
-placed_labels = []
 town_figs = []                                                              # -> web/img/town_figures.json (app.js)
-def free(bb):
-    return all(bb[2] < o[0] or bb[0] > o[2] or bb[3] < o[1] or bb[1] > o[3] for o in placed_labels)
+town_labels = []                                                            # -> web/data/town_labels.json (app.js)
+def vignette_minzoom(size):
+    """first tile zoom (level of detail) at which a town gets its vignette"""
+    return 9 if size >= 3 else 11 if size == 2 else 12
 for t in sorted(towns, key=lambda t: -int(t["size"] or 1)):
     x, y = px(float(t["lon"]), float(t["lat"])); x, y = float(x), float(y)
     if not (0 <= x < WPX and 0 <= y < HPX): continue
     size = int(t["size"] or 1)
-    if ZD <= 10 and size < 3 or ZD == 11 and size < 2: continue
+    u1 = 3.2 + 1.3 * size                                                   # (u at scale 1)
+    label = dict(id=t["id"], name=t["name"], lat=float(t["lat"]), lon=float(t["lon"]), size=size, u=round(u1, 2),
+                 vz=vignette_minzoom(size), extra=0.0)
+    town_labels.append(label)
+    if ZD < vignette_minzoom(size): continue
     u = (3.2 + 1.3 * size) * SC
     n_t = 1 + min(size, 4)                                                  # towers: more for bigger towns
     wall = [(x - u * 1.1, y + u * 0.35), (x + u * 1.1, y + u * 0.35), (x + u * 1.1, y - u * 0.4), (x - u * 1.1, y - u * 0.4)]
@@ -308,17 +313,13 @@ for t in sorted(towns, key=lambda t: -int(t["size"] or 1)):
                               dx=round((u * 1.1 + 1.5 * SC) / SC, 2), dy=round(u * 0.35 / SC, 2), w=round(fw / SC, 2), h=round(fh / SC, 2)))
         extra = fw + 4.5 * SC   # stands on the wall's base line, just right of it; 3 px more than needed because app.js
                                 # does not shrink it with the tiles between whole zooms (down to 0.71x)
-    fs = (10 + 2.0 * size) * SC * (1.15 if ST["font"] == FRAKTUR else 1.0)
-    for dx, ha in ((u * 1.4 + extra, "left"), (-u * 1.4, "right")):
-        wlab = len(t["name"]) * fs * 0.55
-        bb = (x + dx, y - fs * 0.7, x + dx + wlab, y + fs * 0.5) if ha == "left" else (x + dx - wlab, y - fs * 0.7, x + dx, y + fs * 0.5)
-        if free(bb):
-            placed_labels.append(bb)
-            ax.text(x + dx, y - u * 0.1, t["name"], ha=ha, va="center", fontsize=fs * 0.72, family=ST["font"], color=ST["label"], zorder=9,
-                    path_effects=[pe.withStroke(linewidth=2.2 * SC, foreground=ST["hill_fill"])])
-            break
+    label["extra"] = round(extra / SC, 2)
+    # The town NAMES are not drawn into the tiles (user 2026-12-15): web/app.js sets all names (towns and story places)
+    # itself, after every zoom, the more important first and only where they overlap nothing (town_labels.json).
 if town_figs:                                                               # (a test crop without them keeps the file)
     json.dump(town_figs, open(ROOT / "web" / "img" / "town_figures.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+if not a.crop and SC == 1:                                                  # the same at every zoom
+    json.dump(town_labels, open(ROOT / "web" / "data" / "town_labels.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 # region names: large, spaced lettering
 REGIONS = [("Schwarzwald", 8.05, 47.82, 0, 2.2), ("Hegau", 8.78, 47.80, 0, 1.6), ("Linzgau", 9.33, 47.80, 0, 1.4),
@@ -344,6 +345,7 @@ def water_fit(name, x, y, rot, fs):
 # names shown only from this tile zoom on (user 2026-12-14: not in the most zoomed-out view, which on a desktop window
 # is about zoom 10.5 and so shows the zoom 11 tiles shrunk)
 REGION_MINZOOM = {"Untersee": 12, "Überlinger See": 12}
+region_boxes = []
 for name, lo, la, rot, s in REGIONS:
     x, y = px(lo, la); x, y = float(x), float(y)
     if ZD < REGION_MINZOOM.get(name, 0): continue
@@ -352,9 +354,19 @@ for name, lo, la, rot, s in REGIONS:
         if rot != 0 and WATER_ALL is not None and WATER_ALL.contains(shapely.Point(x, y)):   # a lake name (not "Donau")
             fsz = water_fit(name, x, y, rot, fsz)
             if fsz is None: continue
-        ax.text(x, y, " ".join(name) if rot == 0 else name, ha="center", va="center", rotation=rot, fontsize=fsz,
+        txt = ax.text(x, y, " ".join(name) if rot == 0 else name, ha="center", va="center", rotation=rot, fontsize=fsz,
                 family=FELL_IT if rot == 0 else ST["font"], style="italic" if rot == 0 else "normal", color=ST["label"], alpha=0.85, zorder=9.5,
                 path_effects=[pe.withStroke(linewidth=3 * SC, foreground=ST["hill_fill"] if rot == 0 else ST["water"])])
+        # the lettering's box (centre, width and height in px at scale 1, unrotated, plus rotation) for web/app.js,
+        # which keeps its place names clear of it
+        txt.set_rotation(0); bb = txt.get_window_extent(_renderer); txt.set_rotation(rot)
+        lo_c, la_c = lonlat(x, y)
+        region_boxes.append([round(float(lo_c), 5), round(float(la_c), 5), round(bb.width / SC, 1), round(bb.height * 0.75 / SC, 1), rot])
+if not a.crop and SC == 1:                                                  # per tile zoom (lake names differ)
+    obs_p = ROOT / "web" / "data" / "label_obstacles.json"
+    obs = json.load(open(obs_p, encoding="utf-8")) if obs_p.exists() else {}
+    obs[str(Z)] = region_boxes
+    json.dump(obs, open(obs_p, "w", encoding="utf-8"), ensure_ascii=False)
 
 fig.canvas.draw()
 vec = np.asarray(fig.canvas.buffer_rgba()).copy()

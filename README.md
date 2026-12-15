@@ -67,6 +67,10 @@ Look at it locally: `cd bodensee/web && python -m http.server 8766`, then open h
   - In a place, the figure chips select/unselect that figure right there (with a "Mehr über …" link to its page).
   - With a selection, a place shows "‹ previous · 3 / 17 · next ›" through the matching places (alphabetical, wraps).
   - Search only finds places/stories inside the selection; Enter opens the first result.
+- **Filter view** (2026-12-15): below the controls it lists all entries that match the filters (title, places, source,
+  motifs; alphabetical, 100 at a time), updated on every change. With the motif Hexenprozesse the places with recorded
+  trials come first (`filterResults()`). The numbers behind motifs, figures and sources follow the selection in the
+  other two groups (`filterCounts()`; choices without entries are dimmed). Hexenprozesse counts places and stays fixed.
 - **Stories:** places, figures and search show lists of titles. Clicking a title opens the story alone in the panel
   (`#sage/<id>`); there the title is plain text and a back button ("← Radolfzell", "← Suche »…«") goes one step back
   in the history (opened directly: to the story's place). Coming back restores the list's scroll position, and search
@@ -115,6 +119,14 @@ Look at it locally: `cd bodensee/web && python -m http.server 8766`, then open h
 - Zoom 13 tiles (2026-12-14) are the zoom 12 map rendered at double resolution (`render_map.py --zoom 13 --scale 2`:
   `SC` = 2, level of detail `ZD` = 12), so the closest view looks as before (zoom 12 enlarged) but the lettering is
   sharp. `make_tiles.py` renders zoom 9-13.
+- Place names (2026-12-15): town names are no longer drawn into the tiles. `web/app.js` (`buildLabels`,
+  `layoutLabels`) sets the names of the towns and of the story places in Fraktur, after every zoom and filter change:
+  most important first (towns by size, then places by number of stories; Stadt counts extra), each right of its
+  vignette or dot, else left, and only where it overlaps no other name, no vignette and none of the region/lake
+  lettering. `minZ` keeps small places out of the far zooms. Inputs written by `render_map.py`:
+  `web/data/town_labels.json` (vignette geometry, first tile zoom with a vignette) and
+  `web/data/label_obstacles.json` (boxes of the region and lake lettering per tile zoom). Not labelled: places of kind
+  See/Landschaft (lettered in the tiles) and only roughly located ones ("zwischen …").
 - Lake names (`REGIONS` with rotation, point inside a lake) are checked against the lake outline in `render_map.py`
   and shrunk down to half or left out where they would spill over the shore. Untersee and Überlinger See are only in
   the zoom 12-13 tiles (`REGION_MINZOOM`; the user did not want them in the most zoomed-out view, about zoom 10.5 on a

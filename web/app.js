@@ -15,7 +15,7 @@
   const norm = s => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ß/g, "ss");
 
   const S = { places: [], placeById: {}, stories: [], storyById: {}, figures: [], figById: {}, meta: null,
-              storiesByPlace: {}, mentionsByPlace: {}, filters: { tags: new Set(), figure: "", source: "" }, view: "intro", markers: {}, storiesLoaded: false, labels: {}, scrolls: {} };
+              storiesByPlace: {}, mentionsByPlace: {}, filters: { tags: new Set(), figure: "", source: "" }, view: "intro", markers: {}, storiesLoaded: false, labels: {}, scrolls: {}, hiddenPlaces: new Set() };
   const FIG_GROUPS = [
     ["Teufel, Hexen und Zauberer", ["devil", "witch", "witch_hunter", "occult_person"]],
     ["Geister und Spuk", ["ghost", "spirit_host", "spirit"]],
@@ -34,7 +34,7 @@
   const MAPDATA = 'Gezeichnet nach Daten von &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkenden und Copernicus DEM';
   // TILES_V is set by tools/make_tiles.py after each render: a new value makes browsers load the new tiles instead of
   // mixing in cached ones from an earlier render (each render differs slightly, so mixed tiles show seams).
-  const TILES_V = "20261214-2344";
+  const TILES_V = "20261215-0026";
   L.tileLayer(`tiles/colored/{z}/{x}/{y}.jpg?v=${TILES_V}`, { minNativeZoom: 9, maxNativeZoom: 13, maxZoom: 13, attribution: MAPDATA }).addTo(map);
   function fitArea(first) {
     const z = map.getBoundsZoom(AREA, true);          // true: the area fills the window completely
@@ -170,12 +170,16 @@
 
   // ---------------------------------------------------------------- data
   async function load() {
-    const get = f => fetch(`data/${f}.json`).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
+    const get = f => fetch(`data/${f}.json`, { cache: "no-cache" })   // ask the server whether the data changed (else old tags stay for days)
+      .then(r => { if (!r.ok) throw new Error(f); return r.json(); });
     const [places, figures, meta] = await Promise.all([get("places"), get("figures"), get("meta")]);
     Object.assign(S, { places, figures, meta });
     places.forEach(p => { S.placeById[p.id] = p; });
     figures.forEach(f => { S.figById[f.id] = f; });
     drawMarkers();
+    // place names: need the town geometry, the lettering boxes and the Fraktur font (for measuring) first
+    Promise.all([get("town_labels"), get("label_obstacles"), document.fonts.load("16px Fraktur")])
+      .then(([towns, obstacles]) => buildLabels(towns, obstacles)).catch(() => {});   // the map works without them
     $("#load-status").textContent = "Lade Sagentexte …";
     const stories = await get("stories");
     S.stories = stories;
@@ -219,27 +223,109 @@
     }
   }
 
+  // ---------------------------------------------------------------- place names (user 2026-12-15)
+  // All names, of the towns and of the story places, are set here and no longer drawn into the tiles: after every zoom
+  // (and filter change) they are laid out again, the most important first (towns by size, then places by their number
+  // of stories), and a name is only shown where it overlaps no other name, no town vignette and none of the region and
+  // lake lettering in the tiles (data/label_obstacles.json, per tile zoom). Big towns and places with many stories may
+  // show from the furthest zoom, small ones only closer in (minZ). Fraktur, as the lettering in the tiles.
+  // Town geometry: data/town_labels.json from tools/render_map.py (u = vignette unit, vz = first tile zoom with the
+  // vignette, extra = room taken by a picture right of it, the Imperia).
+  map.createPane("labels").style.zIndex = 450;        // above the dots (400), below tooltips and popups
+  const LBL = { items: [], towns: [], obstacles: {}, markers: new Map(), ready: false };
+  const measure = document.createElement("canvas").getContext("2d");
+  const LABEL_SKIP_KINDS = new Set(["See", "Landschaft"]);   // already lettered in the tiles
+  function buildLabels(towns, obstacles) {
+    LBL.towns = towns; LBL.obstacles = obstacles;
+    const items = [], townPlace = new Set();
+    for (const t of towns) {
+      const place = S.placeById[`town:${t.id}`] || null;
+      if (place) townPlace.add(place.id);
+      items.push({ name: t.name, lat: t.lat, lon: t.lon, town: t, place, fs: Math.round((10 + 2 * t.size) * 1.15),
+        prio: 1000 + 100 * t.size + (place ? place.n : 0), minZ: t.size >= 3 ? 0 : t.size === 2 ? 10 : 10.5 });
+    }
+    for (const p of S.places) {
+      if (townPlace.has(p.id) || p.approx || LABEL_SKIP_KINDS.has(p.kind)) continue;
+      const n = p.n + (p.kind === "Stadt" ? 5 : 0);
+      items.push({ name: p.name, lat: p.lat, lon: p.lon, town: null, place: p, fs: n >= 20 ? 15 : n >= 5 ? 14 : 13,
+        prio: 20 * Math.sqrt(n) + (p.kind === "Stadt" ? 200 : 0), minZ: n >= 3 ? 0 : n >= 2 ? 10.25 : 11 });
+    }
+    for (const it of items) { measure.font = `${it.fs}px Fraktur`; it.w = measure.measureText(it.name).width + 4; }
+    items.sort((a, b) => b.prio - a.prio);
+    LBL.items = items; LBL.ready = true;
+    layoutLabels();
+  }
+  function labelMarker(it) {
+    let m = LBL.markers.get(it);
+    if (!m) {
+      m = L.marker([it.lat, it.lon], { pane: "labels", interactive: false, keyboard: false,
+        icon: L.divIcon({ className: "plabel", iconSize: [0, 0], html: "<span></span>" }) });
+      LBL.markers.set(it, m);
+    }
+    return m;
+  }
+  function layoutLabels() {
+    if (!LBL.ready) return;
+    const z = map.getZoom(), tz = Math.min(12, Math.max(9, Math.round(z))), p = tileScale(z);
+    const boxes = [];
+    const free = b => !boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+    for (const [lo, la, w, h, rot] of LBL.obstacles[tz] || []) {   // region and lake lettering (rotated: its bounding box)
+      const c = map.latLngToLayerPoint([la, lo]), r = rot * Math.PI / 180;
+      const W = (Math.abs(w * Math.cos(r)) + Math.abs(h * Math.sin(r))) * p / 2, H = (Math.abs(w * Math.sin(r)) + Math.abs(h * Math.cos(r))) * p / 2;
+      boxes.push([c.x - W, c.y - H, c.x + W, c.y + H]);
+    }
+    for (const t of LBL.towns) if (tz >= t.vz) {                    // the vignettes shown at this zoom (with the Imperia)
+      const c = map.latLngToLayerPoint([t.lat, t.lon]), u = t.u * p;
+      boxes.push([c.x - u * 1.1, c.y - u * 1.75, c.x + u * 1.1 + t.extra * p, c.y + u * 0.4]);
+    }
+    const shown = new Set();
+    for (const it of LBL.items) {
+      if (z < it.minZ || (it.place && S.hiddenPlaces.has(it.place.id))) continue;
+      if (!it.place && tz < it.town.vz) continue;                    // a town without stories: only with its vignette
+      const c = map.latLngToLayerPoint([it.lat, it.lon]), h = it.fs * 0.95;
+      let gapR, gapL, cy = c.y;
+      if (it.town && tz >= it.town.vz) { const u = it.town.u * p; gapR = u * 1.4 + it.town.extra * p; gapL = u * 1.4; cy = c.y - u * 0.1; }
+      else { gapR = gapL = radius(it.place) + 3; }
+      const right = [c.x + gapR, cy - h / 2, c.x + gapR + it.w, cy + h / 2], left = [c.x - gapL - it.w, cy - h / 2, c.x - gapL, cy + h / 2];
+      const side = free(right) ? "r" : free(left) ? "l" : null;
+      if (!side) continue;
+      boxes.push(side === "r" ? right : left);
+      const m = labelMarker(it);
+      if (!m._map) m.addTo(map);
+      const span = m.getElement().firstChild;
+      span.textContent = it.name;
+      span.style.cssText = `font-size:${it.fs}px;top:${(cy - c.y).toFixed(1)}px;` + (side === "r" ? `left:${gapR.toFixed(1)}px` : `right:${gapL.toFixed(1)}px`);
+      shown.add(it);
+    }
+    for (const [it, m] of LBL.markers) if (!shown.has(it) && m._map) m.remove();
+  }
+  map.on("zoomend", layoutLabels);
+
   // ---------------------------------------------------------------- filters
-  const storyMatches = s => {
+  // skip: leave out one group ("tags", "figure" or "source"), for the numbers in the filter view
+  const storyMatches = (s, skip = "") => {
     const f = S.filters;
-    if (f.source && s.src !== f.source) return false;
-    if (f.figure && !s.figures.includes(f.figure)) return false;
-    if (f.tags.size && !s.tags.some(t => f.tags.has(t))) return false;
+    if (skip !== "source" && f.source && s.src !== f.source) return false;
+    if (skip !== "figure" && f.figure && !s.figures.includes(f.figure)) return false;
+    if (skip !== "tags" && f.tags.size && !s.tags.some(t => f.tags.has(t))) return false;
     return true;
   };
   const filtersActive = () => S.filters.tags.size > 0 || !!S.filters.figure || !!S.filters.source;
-  const placeMatches = p => (S.storiesByPlace[p.id] || []).some(storyMatches) || (S.filters.tags.has("Hexenprozesse") && !!p.witch);
+  const placeMatches = p => (S.storiesByPlace[p.id] || []).some(s => storyMatches(s)) || (S.filters.tags.has("Hexenprozesse") && !!p.witch);
   function applyFilters(highlight = null) {
     const active = filtersActive();
+    S.hiddenPlaces.clear();
     for (const p of S.places) {
       let state = "normal";
       if (active) state = placeMatches(p) ? "hl" : "hidden";
+      if (state === "hidden") S.hiddenPlaces.add(p.id);
       if (highlight && highlight.has(p.id)) state = "sel";   // selected places stand out; the others keep their look
       S.markers[p.id].setStyle(styleFor(p, state));
       if (state === "sel") S.markers[p.id].bringToFront();
     }
     const n = S.filters.tags.size + (S.filters.figure ? 1 : 0) + (S.filters.source ? 1 : 0);
     $("#filter-count").textContent = n ? String(n) : "";
+    layoutLabels();                                   // names of hidden places go, the others may take their room
   }
 
   // ---------------------------------------------------------------- panel views
@@ -284,9 +370,12 @@
   // In a list a story is one line (title, source, motifs); clicking it opens the story on its own page (#sage/<id>)
   // in the panel. There the title is plain text (it can be selected and copied by hand) and a back button returns to
   // the list it came from.
-  function storyItem(s) {
+  // withPlaces: also name the places of the story (for lists that are not about one place)
+  function storyItem(s, withPlaces = false) {
+    const at = withPlaces ? s.places.map(id => (S.placeById[id] || {}).name).filter(Boolean) : [];
     return el("article", { class: "story" }, el("button", { class: "head", onclick: () => go(`sage/${s.id}`) },
       el("div", { class: "t", text: s.title || "(ohne Titel)" }),
+      at.length ? el("div", { class: "src", text: at.slice(0, 3).join(", ") + (at.length > 3 ? " …" : "") }) : null,
       el("div", { class: "src", text: srcShort(s.src) + (s.ref ? ` · ${s.ref}` : "") }),
       s.tags.length ? el("div", { class: "tags", text: s.tags.join(" · ") }) : null));
   }
@@ -320,11 +409,11 @@
       el("div", { class: "foot" }, el("a", { href: `#sage/${encodeURIComponent(s.id)}`, text: "Link zu dieser Sage" }))));
   }
 
-  function storyList(list, pageSize = 100) {
+  function storyList(list, pageSize = 100, withPlaces = false) {
     const wrap = el("div");
     let shown = 0;
     const more = el("button", { class: "more", text: "Weitere anzeigen" });
-    const page = () => { list.slice(shown, shown + pageSize).forEach(s => wrap.insertBefore(storyItem(s), more)); shown += pageSize; if (shown >= list.length) more.remove(); };
+    const page = () => { list.slice(shown, shown + pageSize).forEach(s => wrap.insertBefore(storyItem(s, withPlaces), more)); shown += pageSize; if (shown >= list.length) more.remove(); };
     more.addEventListener("click", page); wrap.append(more); page();
     return wrap;
   }
@@ -345,7 +434,7 @@
     const p = S.placeById[pid]; if (!p) return showIntro();
     label(p.name);
     const all = S.storiesByPlace[pid] || [];
-    const list = filtersActive() ? all.filter(storyMatches) : all;
+    const list = filtersActive() ? all.filter(s => storyMatches(s)) : all;
     const sorted = [...list].sort((a, b) => (b.src === "zimmern") - (a.src === "zimmern") || a.title.localeCompare(b.title, "de"));
     const figs = p.figures.filter(f => S.figById[f]);
     const mentioned = (S.mentionsByPlace[pid] || []).filter(s => !filtersActive() || storyMatches(s));
@@ -418,27 +507,64 @@
     else if (pl.length) focus(pl[0].lat, pl[0].lon, 11);
   }
 
+  // The entries that match the filters, below the controls of the filter view: the same selection as the dots on the map
+  // (stories; with the motif Hexenprozesse also the places with recorded trials, which are no stories of their own).
+  const byTitle = new Intl.Collator("de", { numeric: true, ignorePunctuation: true });
+  function filterResults() {
+    if (!filtersActive()) return [];
+    const sts = S.stories.filter(s => storyMatches(s)).sort((a, b) => byTitle.compare(a.title, b.title));
+    const trials = S.filters.tags.has("Hexenprozesse") ? S.places.filter(p => p.witch).sort((a, b) => byTitle.compare(a.name, b.name)) : [];
+    return [
+      trials.length ? el("div", {}, el("h3", { text: `Orte mit Hexenprozessen (${trials.length})` }), el("ul", { class: "place-list" },
+        trials.map(p => el("li", {}, el("button", { onclick: () => go(`ort/${p.id}`), text: p.name }))))) : null,
+      sts.length ? el("div", {}, el("h3", { text: `Sagen und Berichte (${sts.length})` }), storyList(sts, 100, true)) : null,
+      !sts.length && !trials.length ? el("h3", { text: "Keine Sage passt zu den Filtern" }) : null,
+    ].filter(Boolean);
+  }
+
+  // Numbers behind the motifs, figures and sources: how many entries each choice gives together with the selection in
+  // the OTHER two groups (within its own group a choice replaces the current one, or is added with "oder" for motifs).
+  function filterCounts() {
+    const n = { tags: {}, figure: {}, source: {} }, add = (o, k) => { o[k] = (o[k] || 0) + 1; };
+    for (const s of S.stories) {
+      if (storyMatches(s, "tags")) new Set(s.tags).forEach(t => add(n.tags, t));
+      if (storyMatches(s, "figure")) new Set(s.figures).forEach(f => add(n.figure, f));
+      if (storyMatches(s, "source")) add(n.source, s.src);
+    }
+    n.tags.Hexenprozesse = S.places.filter(p => p.witch).length;   // places, not stories: the other filters do not apply
+    return n;
+  }
+
   function showFilter() {
     label("Filter");
-    const tagCounts = {};
-    S.stories.forEach(s => s.tags.forEach(t => { tagCounts[t] = (tagCounts[t] || 0) + 1; }));
-    const tags = [...S.meta.tags.filter(t => tagCounts[t]), "Hexenprozesse"];
+    const results = el("div");
+    const changed = () => { syncUrl(); applyFilters(); update(); };
+    const update = () => {
+      const n = filterCounts();
+      chips.forEach((c, i) => { const k = n.tags[tags[i]] || 0; c.lastChild.textContent = k; c.classList.toggle("none", !k); });
+      for (const o of figSel.options) if (o.value) o.textContent = `${S.figById[o.value].name} (${n.figure[o.value] || 0})`;
+      for (const o of srcSel.options) if (o.value) o.textContent = `${srcShort(o.value)} (${n.source[o.value] || 0})`;
+      results.replaceChildren(...filterResults());
+    };
+    const used = new Set(S.stories.flatMap(s => s.tags));
+    const tags = [...S.meta.tags.filter(t => used.has(t)), "Hexenprozesse"];   // the numbers are filled in by update()
     const chips = tags.map(t => el("button", { class: "chip" + (S.filters.tags.has(t) ? " on" : ""), onclick: e => {
-      S.filters.tags.has(t) ? S.filters.tags.delete(t) : S.filters.tags.add(t); e.currentTarget.classList.toggle("on"); syncUrl(); applyFilters(); } },
-      t, el("span", { class: "n", text: t === "Hexenprozesse" ? S.places.filter(p => p.witch).length : tagCounts[t] })));
-    const figSel = el("select", { onchange: e => { S.filters.figure = e.target.value; syncUrl(); applyFilters(); } },
+      S.filters.tags.has(t) ? S.filters.tags.delete(t) : S.filters.tags.add(t); e.currentTarget.classList.toggle("on"); changed(); } },
+      t, el("span", { class: "n" })));
+    const figSel = el("select", { onchange: e => { S.filters.figure = e.target.value; changed(); } },
       el("option", { value: "", text: "alle Gestalten" }), ...[...S.figures].sort((a, b) => a.name.localeCompare(b.name, "de"))
-        .map(f => el("option", { value: f.id, text: `${f.name} (${f.n})` })));
+        .map(f => el("option", { value: f.id })));
     figSel.value = S.filters.figure;
-    const srcSel = el("select", { onchange: e => { S.filters.source = e.target.value; syncUrl(); applyFilters(); } },
-      el("option", { value: "", text: "alle Quellen" }), ...S.meta.sources.map(s => el("option", { value: s.id, text: `${srcShort(s.id)} (${s.n})` })));
+    const srcSel = el("select", { onchange: e => { S.filters.source = e.target.value; changed(); } },
+      el("option", { value: "", text: "alle Quellen" }), ...S.meta.sources.map(s => el("option", { value: s.id })));
     srcSel.value = S.filters.source;
     show("filter", el("h2", { text: "Filter" }),
-      el("p", { class: "muted small", text: "Die Karte zeigt nur Orte mit passenden Sagen. Mehrere Motive werden mit »oder« verknüpft." }),
+      el("p", { class: "muted small", text: "Die Karte zeigt nur Orte mit passenden Sagen, die Liste unten alle passenden Einträge. Mehrere Motive werden mit »oder« verknüpft." }),
       el("label", { class: "block", text: "Motive" }), el("div", { class: "chips" }, chips),
       el("label", { class: "block", text: "Gestalt" }), figSel,
       el("label", { class: "block", text: "Quelle" }), srcSel,
-      el("p", {}, el("button", { class: "more", onclick: () => { S.filters = { tags: new Set(), figure: "", source: "" }; syncUrl(); applyFilters(); showFilter(); }, text: "Alle Filter zurücksetzen" })));
+      el("p", {}, el("button", { class: "more", onclick: () => { S.filters = { tags: new Set(), figure: "", source: "" }; syncUrl(); applyFilters(); showFilter(); }, text: "Alle Filter zurücksetzen" })), results);
+    update();
     applyFilters();
   }
 
