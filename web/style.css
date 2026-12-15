@@ -38,7 +38,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 main { flex: 1; display: flex; min-height: 0; position: relative; }
 #map { flex: 1; min-width: 0; background: #d9d2c3; }
-#panel { width: clamp(440px, 40vw, 660px); max-width: 100%; background: var(--panel); border-left: 1px solid var(--line); overflow-y: auto; position: relative; box-shadow: var(--shadow); }
+#panel { width: clamp(440px, 40vw, 660px); max-width: 100%; background: var(--panel); border-left: 1px solid var(--line); overflow-y: auto; scrollbar-gutter: stable; position: relative; box-shadow: var(--shadow); }
 #panel-nav { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 8px 20px; background: var(--panel); border-bottom: 1px solid var(--line); }
 #panel-nav button { font: 15px var(--serif); padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); cursor: pointer; }
 #panel-nav button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
@@ -58,9 +58,10 @@ h3 { font: 600 17px/1.3 var(--serif); margin: 22px 0 8px; color: var(--accent); 
 button.chip:hover { border-color: var(--accent); }
 .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .chip.fig { background: var(--accent-soft); }
-.chip .n { color: var(--muted); margin-left: 4px; font-size: 12px; }
+.chip .n { display: inline-block; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); margin-left: 4px; font-size: 12px; }
 .chip.on .n { color: #fff; }
 .chip.none:not(.on) { opacity: .45; }   /* filter view: no entries with the current selection */
+.more-figs summary { cursor: pointer; font-size: 13px; color: var(--muted); }
 
 .witch-box { background: var(--witch-soft); border-left: 3px solid var(--witch); padding: 10px 12px; border-radius: 4px; margin: 12px 0; }
 .witch-box h4 { margin: 0 0 4px; font: 600 15px var(--serif); color: var(--witch); }

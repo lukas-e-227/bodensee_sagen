@@ -9,8 +9,20 @@ Usage (from the repo root): .venv/Scripts/python.exe bodensee/tools/export_data.
 import json
 from area import SITE_DATA, WEB, inside, BBOX
 
+# General beings are shown as figures only, themes as motifs only (user 2026-12-15). build_myth.py gives a being's motif
+# and its figure to the same stories, so leaving one of the two out loses nothing.
+FIGURE_NOT_MOTIF = {"Teufel", "Hexen", "Riesen", "Drachen", "Wildes Heer", "Weiße Frauen", "Wassergeister", "Zwerge & Erdmännle"}
+MOTIF_NOT_FIGURE = {"treasure_guardians"}     # = motif "Schätze"
+
 load = lambda n: json.load(open(SITE_DATA / f"{n}.json", encoding="utf-8"))
 places, stories, figures, meta = load("places"), load("stories"), load("figures"), load("meta")
+
+figures = [f for f in figures if f["id"] not in MOTIF_NOT_FIGURE]
+for s in stories:
+    s["tags"] = [t for t in s["tags"] if t not in FIGURE_NOT_MOTIF]
+    s["figures"] = [f for f in s["figures"] if f not in MOTIF_NOT_FIGURE]
+for p in places: p["figures"] = [f for f in p["figures"] if f not in MOTIF_NOT_FIGURE]
+meta["tags"] = [t for t in meta["tags"] if t not in FIGURE_NOT_MOTIF]
 
 # Positions moved for this map only (the main data stays as it is), e.g. a dot placed for the drawn map's layout
 MOVED = {

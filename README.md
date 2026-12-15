@@ -64,12 +64,15 @@ Look at it locally: `cd bodensee/web && python -m http.server 8766`, then open h
   - It lives in the address after "?" (`#ort/<id>?gestalt=teufel&motiv=…&quelle=…`, start view `#?…`), so reload,
     shared links and Zurück/Vorwärts keep it. `route()` reads it, `syncUrl()` rewrites it on every change (no new
     history entry). Internal `#…` links are caught and keep it as well.
-  - In a place, the figure chips select/unselect that figure right there (with a "Mehr über …" link to its page).
+  - In a place, the figure chips select/unselect figures (several possible) right there (with a "Mehr über …" link to its page).
   - With a selection, a place shows "‹ previous · 3 / 17 · next ›" through the matching places (alphabetical, wraps).
   - Search only finds places/stories inside the selection; Enter opens the first result.
 - **Filter view** (2026-12-15): below the controls it lists all entries that match the filters (title, places, source,
   motifs; alphabetical, 100 at a time), updated on every change. With the motif Hexenprozesse the places with recorded
-  trials come first (`filterResults()`). The numbers behind motifs, figures and sources follow the selection in the
+  trials come first (`filterResults()`). **Gestalten = who appears, Motive = what it is about**: nothing is in both lists
+  (`tools/export_data.py` leaves general beings out of the motifs and treasures out of the figures). Several choices in
+  one group mean "oder", the groups together "und"; rare figures (under 7 entries) are folded away. Old links such as
+  `?motiv=Teufel` or `?gestalt=treasure_guardians` are translated (`OLD_MOTIF`, `OLD_FIGURE` in app.js). The numbers behind motifs, figures and sources follow the selection in the
   other two groups (`filterCounts()`; choices without entries are dimmed). Hexenprozesse counts places and stays fixed.
 - **Stories:** places, figures and search show lists of titles. Clicking a title opens the story alone in the panel
   (`#sage/<id>`); there the title is plain text and a back button ("← Radolfzell", "← Suche »…«") goes one step back

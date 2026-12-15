@@ -14,8 +14,10 @@
   };
   const norm = s => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ß/g, "ss");
 
+  // the selection: motifs and figures (several each), one source
+  const noFilters = () => ({ tags: new Set(), figures: new Set(), source: "" });
   const S = { places: [], placeById: {}, stories: [], storyById: {}, figures: [], figById: {}, meta: null,
-              storiesByPlace: {}, mentionsByPlace: {}, filters: { tags: new Set(), figure: "", source: "" }, view: "intro", markers: {}, storiesLoaded: false, labels: {}, scrolls: {}, hiddenPlaces: new Set() };
+              storiesByPlace: {}, mentionsByPlace: {}, filters: noFilters(), view: "intro", markers: {}, storiesLoaded: false, labels: {}, scrolls: {}, hiddenPlaces: new Set() };
   const FIG_GROUPS = [
     ["Teufel, Hexen und Zauberer", ["devil", "witch", "witch_hunter", "occult_person"]],
     ["Geister und Spuk", ["ghost", "spirit_host", "spirit"]],
@@ -302,15 +304,15 @@
   map.on("zoomend", layoutLabels);
 
   // ---------------------------------------------------------------- filters
-  // skip: leave out one group ("tags", "figure" or "source"), for the numbers in the filter view
+  // skip: leave out one group ("tags", "figures" or "source"), for the numbers in the filter view
   const storyMatches = (s, skip = "") => {
     const f = S.filters;
     if (skip !== "source" && f.source && s.src !== f.source) return false;
-    if (skip !== "figure" && f.figure && !s.figures.includes(f.figure)) return false;
+    if (skip !== "figures" && f.figures.size && !s.figures.some(x => f.figures.has(x))) return false;
     if (skip !== "tags" && f.tags.size && !s.tags.some(t => f.tags.has(t))) return false;
     return true;
   };
-  const filtersActive = () => S.filters.tags.size > 0 || !!S.filters.figure || !!S.filters.source;
+  const filtersActive = () => S.filters.tags.size > 0 || S.filters.figures.size > 0 || !!S.filters.source;
   const placeMatches = p => (S.storiesByPlace[p.id] || []).some(s => storyMatches(s)) || (S.filters.tags.has("Hexenprozesse") && !!p.witch);
   function applyFilters(highlight = null) {
     const active = filtersActive();
@@ -323,14 +325,14 @@
       S.markers[p.id].setStyle(styleFor(p, state));
       if (state === "sel") S.markers[p.id].bringToFront();
     }
-    const n = S.filters.tags.size + (S.filters.figure ? 1 : 0) + (S.filters.source ? 1 : 0);
+    const n = S.filters.tags.size + S.filters.figures.size + (S.filters.source ? 1 : 0);
     $("#filter-count").textContent = n ? String(n) : "";
     layoutLabels();                                   // names of hidden places go, the others may take their room
   }
 
   // ---------------------------------------------------------------- panel views
   const panel = $("#panel"), body = $("#panel-body");
-  // The active selection (figure, motifs, source) stays until the reader removes it: it is shown on top of every view
+  // The active selection (figures, motifs, source) stays until the reader removes it: it is shown on top of every view
   // except the filter view itself, which has its own controls.
   function selBar() {
     if (!filtersActive()) return null;
@@ -338,17 +340,17 @@
     const refresh = () => {
       syncUrl(); applyFilters();
       if (S.view === "search") search($("#search").value);
-      else if (S.view === "figure" && !f.figure) go("gestalten");   // the figure page would select its figure again
+      else if (S.view === "figure" && !f.figures.size) go("gestalten");   // the figure page would select its figure again
       else route();
     };
     const chip = (label, drop) => el("button", { class: "chip on", title: "Auswahl aufheben", onclick: () => { drop(); refresh(); } }, label, " ×");
     return el("div", { class: "selbar" },
       el("span", { class: "muted small", text: "Nur: " }),
-      f.figure && S.figById[f.figure] ? chip(S.figById[f.figure].name, () => { f.figure = ""; }) : null,
+      ...[...f.figures].map(x => chip(S.figById[x].name, () => f.figures.delete(x))),
       ...[...f.tags].map(t => chip(t, () => f.tags.delete(t))),
       f.source ? chip(srcShort(f.source), () => { f.source = ""; }) : null,
-      f.tags.size + !!f.figure + !!f.source > 1 ? el("button", { class: "linkish small", text: "alle aufheben",
-        onclick: () => { S.filters = { tags: new Set(), figure: "", source: "" }; refresh(); } }) : null);
+      f.tags.size + f.figures.size + !!f.source > 1 ? el("button", { class: "linkish small", text: "alle aufheben",
+        onclick: () => { S.filters = noFilters(); refresh(); } }) : null);
   }
   // the name of the view shown at each history position (for the back button of a story)
   const label = t => { S.labels[S.histIdx] = t; };
@@ -367,17 +369,18 @@
     return `${names.join(" & ")} ${s.year}`.trim();
   };
 
-  // In a list a story is one line (title, source, motifs); clicking it opens the story on its own page (#sage/<id>)
+  // In a list a story is one line (title, source, figures and motifs); clicking it opens the story on its own page (#sage/<id>)
   // in the panel. There the title is plain text (it can be selected and copied by hand) and a back button returns to
   // the list it came from.
   // withPlaces: also name the places of the story (for lists that are not about one place)
   function storyItem(s, withPlaces = false) {
+    const about = [...s.figures.filter(f => S.figById[f]).map(f => S.figById[f].name), ...s.tags];
     const at = withPlaces ? s.places.map(id => (S.placeById[id] || {}).name).filter(Boolean) : [];
     return el("article", { class: "story" }, el("button", { class: "head", onclick: () => go(`sage/${s.id}`) },
       el("div", { class: "t", text: s.title || "(ohne Titel)" }),
       at.length ? el("div", { class: "src", text: at.slice(0, 3).join(", ") + (at.length > 3 ? " …" : "") }) : null,
       el("div", { class: "src", text: srcShort(s.src) + (s.ref ? ` · ${s.ref}` : "") }),
-      s.tags.length ? el("div", { class: "tags", text: s.tags.join(" · ") }) : null));
+      about.length ? el("div", { class: "tags", text: about.join(" · ") }) : null));
   }
 
   function storyFull(s) {
@@ -438,17 +441,17 @@
     const sorted = [...list].sort((a, b) => (b.src === "zimmern") - (a.src === "zimmern") || a.title.localeCompare(b.title, "de"));
     const figs = p.figures.filter(f => S.figById[f]);
     const mentioned = (S.mentionsByPlace[pid] || []).filter(s => !filtersActive() || storyMatches(s));
-    const selFig = S.figById[S.filters.figure];
+    const on = f => S.filters.figures.has(f), selFigs = figs.filter(on);
     // a figure chip filters this place's stories right here (click again to undo); the figure page is one link away
-    const pickFig = f => { S.filters.figure = S.filters.figure === f ? "" : f; syncUrl(); showPlace(pid, true); };
+    const pickFig = f => { if (!S.filters.figures.delete(f)) S.filters.figures.add(f); syncUrl(); showPlace(pid, true); };
     show("place",
       stepper(pid),
       el("h2", { text: p.name }),
       el("p", { class: "meta-line", text: [p.kind, p.territory ? `um 1520: ${p.territory}` : ""].filter(Boolean).join(" · ") }),
       figs.length ? el("div", {}, el("h3", { text: "Gestalten" }), el("div", { class: "chips" },
-        figs.map(f => el("button", { class: "chip fig" + (S.filters.figure === f ? " on" : ""), "aria-pressed": String(S.filters.figure === f),
-          title: S.filters.figure === f ? "Auswahl aufheben" : "Nur Sagen mit dieser Gestalt zeigen", onclick: () => pickFig(f), text: S.figById[f].name }))),
-        selFig ? el("p", { class: "small" }, el("a", { href: `#gestalt/${encodeURIComponent(selFig.id)}`, text: `Mehr über: ${selFig.name} →` }))
+        figs.map(f => el("button", { class: "chip fig" + (on(f) ? " on" : ""), "aria-pressed": String(on(f)),
+          title: on(f) ? "Auswahl aufheben" : "Nur Sagen mit dieser Gestalt zeigen", onclick: () => pickFig(f), text: S.figById[f].name }))),
+        selFigs.length ? el("div", {}, selFigs.map(f => el("p", { class: "small" }, el("a", { href: `#gestalt/${encodeURIComponent(f)}`, text: `Mehr über: ${S.figById[f].name} →` }))))
                : el("p", { class: "small muted", text: "Ein Klick auf eine Gestalt zeigt nur ihre Sagen." })) : null,
       p.witch ? el("div", { class: "witch-box" }, el("h4", { text: "Hexenprozesse" }), el("p", { text: p.witch.text }),
         el("p", { class: "small" }, "Nach der Opferliste von Hartmut Hegeler (Arbeitskreis Hexenprozesse): ",
@@ -481,8 +484,8 @@
     const groups = FIG_GROUPS.map(([label, kinds]) => {
       const fs = S.figures.filter(f => kinds.includes(f.kind)).sort((a, b) => b.n - a.n);
       return fs.length ? [el("div", { class: "fig-group", text: label }), el("ul", { class: "fig-list" }, fs.map(f =>
-        el("li", { class: S.filters.figure === f.id ? "sel" : null }, el("button", { onclick: () => go(`gestalt/${f.id}`), "aria-current": S.filters.figure === f.id ? "true" : null },
-          el("span", { class: "name", text: (S.filters.figure === f.id ? "✓ " : "") + f.name }),
+        el("li", { class: S.filters.figures.has(f.id) ? "sel" : null }, el("button", { onclick: () => go(`gestalt/${f.id}`), "aria-current": S.filters.figures.has(f.id) ? "true" : null },
+          el("span", { class: "name", text: (S.filters.figures.has(f.id) ? "✓ " : "") + f.name }),
           el("span", { class: "muted small", text: `${f.n} Sagen` + (f._np != null ? ` · ${f._np} ${f._np === 1 ? "Ort" : "Orte"}` : "") })))))] : [];
     });
     show("figures", el("h2", { text: "Gestalten" }), el("p", { class: "muted", text: "Teufel, Hexen, Geister, Erdmännle und Heilige – wer in den Sagen dieser Gegend auftritt." }), ...groups.flat());
@@ -492,7 +495,7 @@
   function showFigure(fid) {
     const f = S.figById[fid]; if (!f) return showFigures();
     label(f.name);
-    S.filters.figure = fid;     // choosing a figure selects it: the map and every place then show only its stories
+    S.filters.figures = new Set([fid]);     // choosing a figure selects it: the map and every place then show only its stories
     const sts = S.stories.filter(s => s.figures.includes(fid));
     const placeIds = new Set([...sts.flatMap(s => s.places), ...f.home]);
     const pl = [...placeIds].map(id => S.placeById[id]).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name, "de"));
@@ -523,12 +526,12 @@
   }
 
   // Numbers behind the motifs, figures and sources: how many entries each choice gives together with the selection in
-  // the OTHER two groups (within its own group a choice replaces the current one, or is added with "oder" for motifs).
+  // the OTHER two groups (within its own group a motif or figure is added with "oder", a source replaces the current one).
   function filterCounts() {
-    const n = { tags: {}, figure: {}, source: {} }, add = (o, k) => { o[k] = (o[k] || 0) + 1; };
+    const n = { tags: {}, figures: {}, source: {} }, add = (o, k) => { o[k] = (o[k] || 0) + 1; };
     for (const s of S.stories) {
       if (storyMatches(s, "tags")) new Set(s.tags).forEach(t => add(n.tags, t));
-      if (storyMatches(s, "figure")) new Set(s.figures).forEach(f => add(n.figure, f));
+      if (storyMatches(s, "figures")) new Set(s.figures).forEach(f => add(n.figures, f));
       if (storyMatches(s, "source")) add(n.source, s.src);
     }
     n.tags.Hexenprozesse = S.places.filter(p => p.witch).length;   // places, not stories: the other filters do not apply
@@ -541,29 +544,39 @@
     const changed = () => { syncUrl(); applyFilters(); update(); };
     const update = () => {
       const n = filterCounts();
-      chips.forEach((c, i) => { const k = n.tags[tags[i]] || 0; c.lastChild.textContent = k; c.classList.toggle("none", !k); });
-      for (const o of figSel.options) if (o.value) o.textContent = `${S.figById[o.value].name} (${n.figure[o.value] || 0})`;
+      for (const c of chips) { const k = n[c.group][c.key] || 0; c.lastChild.textContent = k; c.classList.toggle("none", !k); }
       for (const o of srcSel.options) if (o.value) o.textContent = `${srcShort(o.value)} (${n.source[o.value] || 0})`;
       results.replaceChildren(...filterResults());
     };
+    // one chip per motif ("tags") or figure ("figures"); the numbers are filled in by update()
+    const chips = [];
+    const chip = (group, key, name) => {
+      const set = S.filters[group];
+      const c = el("button", { class: "chip" + (group === "figures" ? " fig" : "") + (set.has(key) ? " on" : ""), "aria-pressed": String(set.has(key)), onclick: () => {
+        if (!set.delete(key)) set.add(key);
+        c.classList.toggle("on", set.has(key)); c.setAttribute("aria-pressed", String(set.has(key))); changed(); } },
+        name, el("span", { class: "n" }));
+      // room for the largest number this chip can show, so that the chips keep their size and place when the numbers change
+      const max = key === "Hexenprozesse" ? S.places.filter(p => p.witch).length : S.stories.filter(s => s[group].includes(key)).length;
+      c.lastChild.style.minWidth = `${String(max).length}ch`;
+      c.group = group; c.key = key; chips.push(c); return c;
+    };
     const used = new Set(S.stories.flatMap(s => s.tags));
-    const tags = [...S.meta.tags.filter(t => used.has(t)), "Hexenprozesse"];   // the numbers are filled in by update()
-    const chips = tags.map(t => el("button", { class: "chip" + (S.filters.tags.has(t) ? " on" : ""), onclick: e => {
-      S.filters.tags.has(t) ? S.filters.tags.delete(t) : S.filters.tags.add(t); e.currentTarget.classList.toggle("on"); changed(); } },
-      t, el("span", { class: "n" })));
-    const figSel = el("select", { onchange: e => { S.filters.figure = e.target.value; changed(); } },
-      el("option", { value: "", text: "alle Gestalten" }), ...[...S.figures].sort((a, b) => a.name.localeCompare(b.name, "de"))
-        .map(f => el("option", { value: f.id })));
-    figSel.value = S.filters.figure;
+    const tagChips = [...S.meta.tags.filter(t => used.has(t)), "Hexenprozesse"].map(t => chip("tags", t, t));
+    // the figures of most stories first, the many rare ones (saints, single spirits) folded away
+    const figs = [...S.figures].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, "de")), common = figs.filter(f => f.n >= 7), rare = figs.filter(f => f.n < 7);
+    const figChip = f => chip("figures", f.id, f.name);
     const srcSel = el("select", { onchange: e => { S.filters.source = e.target.value; changed(); } },
       el("option", { value: "", text: "alle Quellen" }), ...S.meta.sources.map(s => el("option", { value: s.id })));
     srcSel.value = S.filters.source;
     show("filter", el("h2", { text: "Filter" }),
-      el("p", { class: "muted small", text: "Die Karte zeigt nur Orte mit passenden Sagen, die Liste unten alle passenden Einträge. Mehrere Motive werden mit »oder« verknüpft." }),
-      el("label", { class: "block", text: "Motive" }), el("div", { class: "chips" }, chips),
-      el("label", { class: "block", text: "Gestalt" }), figSel,
+      el("p", { class: "muted small", text: "Die Karte zeigt nur Orte mit passenden Sagen, die Liste unten alle passenden Einträge. Mehrere Gestalten gelten als »oder«, mehrere Motive ebenso; Gestalten und Motive zusammen als »und«." }),
+      el("label", { class: "block", text: "Gestalten: Wer kommt vor?" }), el("div", { class: "chips" }, common.map(figChip)),
+      rare.length ? el("details", { class: "more-figs", open: rare.some(f => S.filters.figures.has(f.id)) ? "" : null },
+        el("summary", { text: `Weitere Gestalten (${rare.length})` }), el("div", { class: "chips" }, rare.map(figChip))) : null,
+      el("label", { class: "block", text: "Motive: Worum geht es?" }), el("div", { class: "chips" }, tagChips),
       el("label", { class: "block", text: "Quelle" }), srcSel,
-      el("p", {}, el("button", { class: "more", onclick: () => { S.filters = { tags: new Set(), figure: "", source: "" }; syncUrl(); applyFilters(); showFilter(); }, text: "Alle Filter zurücksetzen" })), results);
+      el("p", {}, el("button", { class: "more", onclick: () => { S.filters = noFilters(); syncUrl(); applyFilters(); showFilter(); }, text: "Alle Filter zurücksetzen" })), results);
     update();
     applyFilters();
   }
@@ -633,7 +646,7 @@
   // change of the selection rewrites it (syncUrl, without a new history entry). Reload, shared links and Zurück keep it.
   function filterQuery(path = "") {
     const f = S.filters, q = new URLSearchParams();
-    if (f.figure && !path.startsWith("gestalt/")) q.set("gestalt", f.figure);    // a figure page selects its figure anyway
+    if (!path.startsWith("gestalt/")) f.figures.forEach(x => q.append("gestalt", x));    // a figure page selects its figure anyway
     f.tags.forEach(t => q.append("motiv", t));
     if (f.source) q.set("quelle", f.source);
     return q.toString();
@@ -643,10 +656,14 @@
     const h = hashFor(location.hash.slice(1).split("?")[0]);
     history.replaceState(history.state, "", h ? "#" + h : location.pathname);
   }
+  // Until 2026-12-15 general beings were motifs as well, and treasures also a figure: old links still find them.
+  const OLD_MOTIF = { "Teufel": "devil", "Hexen": "witches", "Riesen": "giants", "Drachen": "dragons", "Wildes Heer": "wild_hunt",
+    "Weiße Frauen": "white_lady", "Wassergeister": "nixies", "Zwerge & Erdmännle": "erdmaennle" }, OLD_FIGURE = { treasure_guardians: "Schätze" };
   function readFilters(qs) {
-    const q = new URLSearchParams(qs || ""), fig = q.get("gestalt") || "", src = q.get("quelle") || "";
-    S.filters = { tags: new Set(q.getAll("motiv").filter(t => t === "Hexenprozesse" || S.meta.tags.includes(t))),
-                  figure: S.figById[fig] ? fig : "", source: S.meta.sources.some(s => s.id === src) ? src : "" };
+    const q = new URLSearchParams(qs || ""), src = q.get("quelle") || "", tags = q.getAll("motiv"), figs = q.getAll("gestalt");
+    S.filters = { tags: new Set([...tags, ...figs.map(f => OLD_FIGURE[f])].filter(t => t === "Hexenprozesse" || S.meta.tags.includes(t))),
+                  figures: new Set([...figs, ...tags.map(t => OLD_MOTIF[t])].filter(f => S.figById[f])),
+                  source: S.meta.sources.some(s => s.id === src) ? src : "" };
   }
   const dec = s => { try { return decodeURIComponent(s); } catch (e) { return s; } };
   const go = h => { const full = hashFor(h); if (dec(location.hash.slice(1)) === dec(full)) route(); else location.hash = full; };
@@ -689,6 +706,7 @@
     const [kind, ...rest] = h.split("/"); const id = rest.join("/");
     if (S.searchAt === S.histIdx && norm($("#search").value.trim()).length >= 2) return search($("#search").value);
     if (kind === "ort") showPlace(id);
+    else if (kind === "gestalt" && OLD_FIGURE[id]) { S.filters.tags.add(OLD_FIGURE[id]); history.replaceState(history.state, "", "#" + hashFor("filter")); showFilter(); }
     else if (kind === "gestalt") showFigure(id);
     else if (kind === "sage") showStory(id);
     else if (kind === "gestalten") showFigures();
@@ -699,7 +717,7 @@
   window.addEventListener("hashchange", route);
   document.querySelectorAll("#tabs button").forEach(b => b.addEventListener("click", () =>
     go({ filter: "filter", figures: "gestalten", about: "ueber" }[b.dataset.view])));
-  $("#home-link").addEventListener("click", e => { e.preventDefault(); S.filters = { tags: new Set(), figure: "", source: "" }; history.pushState(null, "", location.pathname); track(); showIntro(); moveTo(AREA.getCenter(), map.getMinZoom()); });
+  $("#home-link").addEventListener("click", e => { e.preventDefault(); S.filters = noFilters(); history.pushState(null, "", location.pathname); track(); showIntro(); moveTo(AREA.getCenter(), map.getMinZoom()); });
   $("#panel-close").addEventListener("click", () => panel.classList.add("collapsed"));
   // back to the start view; the selection stays (it is in the address)
   function toStart() {
